@@ -1,0 +1,30 @@
+﻿services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_foro_academico
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: foro_academico
+      POSTGRES_USER: foro_user
+      POSTGRES_PASSWORD: foro_password
+    volumes:
+      - postgres_foro_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - postgres_foro_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foro_user -d foro_academico"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_foro_data:
+    driver: local
+
+networks:
+  postgres_foro_network:
+    driver: bridge
+    name: postgres_foro_network
